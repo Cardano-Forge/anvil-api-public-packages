@@ -96,5 +96,5 @@ jobs:
               echo "@ada-anvil/$name@$version is already published"
               continue
             fi
-            npm publish "./tarballs/ada-anvil-$name-$version.tgz" --provenance --access public --tag "$dist_tag" --ignore-scripts
+            npm stage publish "./tarballs/ada-anvil-$name-$version.tgz" --access public --tag "$dist_tag" --ignore-scripts
           done
