@@ -1,0 +1,23 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "outputs": ["dist/**"],
+      "dependsOn": ["^build"]
+    },
+    "emit": {
+      "outputs": ["out/**"],
+      "dependsOn": ["^build"]
+    },
+    "publish": {
+      "cache": false
+    },
+    "check": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "cache": false,
+      "dependsOn": ["^build"]
+    }
+  }
+}
