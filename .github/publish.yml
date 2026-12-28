@@ -1,0 +1,100 @@
+# Publishes the packages to npm when the mirror pushes a version tag
+name: Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+
+# One release at a time
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+# No permissions by default, each job asks for what it needs
+permissions: {}
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  # Builds, tests and packs the packages
+  bundle:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # don't leave the GitHub token on disk
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # --ignore-scripts: dependencies can't run code during the install
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run check
+      - run: npm run test
+      - run: npm run bundle
+
+      # Fails if a package version doesn't match the tag
+      - name: Pack the packages
+        run: |
+          mkdir tarballs
+          for name in utils csl plutus-data programmable-tokens; do
+            version=$(jq -r .version "packages/$name/out/package.json")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::@ada-anvil/$name has version $version, but the tag is $GITHUB_REF_NAME"
+              exit 1
+            fi
+            npm pack "./packages/$name/out" --ignore-scripts --pack-destination tarballs
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarballs
+          path: tarballs/
+          if-no-files-found: error
+
+  # Uploads the packages. Never run code from the repo here: this job can publish to npm
+  publish:
+    needs: bundle
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    environment: npm # waits for an approval
+    permissions:
+      id-token: write # logs in to npm without a stored token
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarballs
+          path: tarballs
+
+      # npm trusted publishing needs npm 11.5.1 or later, which Node 22 does not include
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # --provenance links each package to this commit and workflow on npm
+      - name: Publish to npm
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Prereleases don't change what `npm install` gives by default
+          case "$version" in
+            *-*) dist_tag=next ;;
+            *) dist_tag=latest ;;
+          esac
+
+          # Dependencies first. Skips the versions already on npm, so a failed run can be restarted
+          for name in utils csl plutus-data programmable-tokens; do
+            if npm view "@ada-anvil/$name@$version" version 2>/dev/null | grep -q .; then
+              echo "@ada-anvil/$name@$version is already published"
+              continue
+            fi
+            npm publish "./tarballs/ada-anvil-$name-$version.tgz" --provenance --access public --tag "$dist_tag" --ignore-scripts
+          done
