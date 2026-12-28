@@ -1,0 +1,45 @@
+{
+  "name": "@ada-anvil/csl",
+  "version": "0.1.0-cip113.2",
+  "description": "Helpers for the cardano serialization library",
+  "keywords": [],
+  "license": "Apache-2.0",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cardano-Forge/anvil-api-public-packages.git",
+    "directory": "packages/csl"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./src/index.ts",
+  "scripts": {
+    "build": "tsup --config build.tsup.ts",
+    "check": "tsc --noEmit",
+    "emit": "tsup --config emit.tsup.ts",
+    "publish": "tsx publish.ts",
+    "test": "vitest --run --passWithNoTests",
+    "test:watch": "vitest --watch --passWithNoTests"
+  },
+  "dependencies": {
+    "@ada-anvil/utils": "*",
+    "@emurgo/cardano-serialization-lib-nodejs-gc": "^15.0.3",
+    "trynot": "^0.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@ada-anvil/tsconfig": "*",
+    "@ada-anvil/tsup": "*",
+    "typescript": "5.9.2",
+    "vitest": "^2.1.9"
+  }
+}

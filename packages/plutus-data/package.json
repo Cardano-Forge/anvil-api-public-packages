@@ -1,0 +1,46 @@
+{
+  "name": "@ada-anvil/plutus-data",
+  "version": "0.1.0-cip113.2",
+  "description": "Convert between JSON and Plutus data with a CIP-57 blueprint",
+  "keywords": [],
+  "license": "Apache-2.0",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cardano-Forge/anvil-api-public-packages.git",
+    "directory": "packages/plutus-data"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./src/index.ts",
+  "scripts": {
+    "build": "tsup --config build.tsup.ts",
+    "check": "tsc --noEmit",
+    "emit": "tsup --config emit.tsup.ts",
+    "publish": "tsx publish.ts",
+    "publish-self-contained": "tsx publish-self-contained.ts",
+    "test": "vitest --run --passWithNoTests",
+    "test:watch": "vitest --watch --passWithNoTests"
+  },
+  "dependencies": {
+    "@ada-anvil/csl": "*",
+    "@ada-anvil/utils": "*",
+    "trynot": "^0.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@ada-anvil/publish": "*",
+    "@ada-anvil/tsconfig": "*",
+    "@ada-anvil/tsup": "*",
+    "typescript": "5.9.2",
+    "vitest": "^2.1.9"
+  }
+}
