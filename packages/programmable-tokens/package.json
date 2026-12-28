@@ -1,0 +1,47 @@
+{
+  "name": "@ada-anvil/programmable-tokens",
+  "version": "0.1.0-cip113.0",
+  "description": "Build transactions with CIP-113 programmable tokens on Cardano",
+  "keywords": [],
+  "license": "Apache-2.0",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cardano-Forge/anvil-api-public-packages.git",
+    "directory": "packages/programmable-tokens"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./src/index.ts",
+  "scripts": {
+    "build": "tsup --config build.tsup.ts",
+    "check": "tsc --noEmit",
+    "emit": "tsup --config emit.tsup.ts",
+    "test": "vitest --run --passWithNoTests",
+    "test:watch": "vitest --watch --passWithNoTests",
+    "publish": "tsx publish.ts"
+  },
+  "dependencies": {
+    "@ada-anvil/csl": "*",
+    "@ada-anvil/plutus-data": "*",
+    "@ada-anvil/utils": "*",
+    "@noble/hashes": "^2.4.0",
+    "trynot": "^0.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@ada-anvil/publish": "*",
+    "@ada-anvil/tsconfig": "*",
+    "@ada-anvil/tsup": "*",
+    "typescript": "5.9.2",
+    "vitest": "^2.1.9"
+  }
+}

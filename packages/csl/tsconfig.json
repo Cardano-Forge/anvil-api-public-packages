@@ -1,0 +1,6 @@
+{
+  "extends": "@ada-anvil/tsconfig/node20.json",
+  "compilerOptions": { "rootDir": ".", "outDir": "dist" },
+  "include": ["src", "__tests__"],
+  "exclude": ["node_modules", "dist"]
+}
